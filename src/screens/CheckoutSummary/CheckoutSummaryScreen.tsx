@@ -10,6 +10,7 @@ import {
   TextInput,
   Alert,
   ActivityIndicator,
+  Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -37,9 +38,10 @@ export type Booking = {
     status: boolean;
   };
   checkedOut?: boolean;
+  booking_status?: string;
 };
 
-import { getBookingById } from '../../api/bookingApi';
+import { getBookingById, searchBooking, getBookingByRoom } from '../../api/bookingApi';
 import { checkoutGuestApi } from '../../api/checkoutApi';
 
 const TAX_RATE = 0.12;
@@ -73,6 +75,14 @@ const paymentMethods: {
   const [foundBooking, setFoundBooking] = useState<Booking | null>(null);
   const [selectedMethod, setSelectedMethod] = useState('credit');
   const [loading, setLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const showError = (title: string, message: string) => {
+    setErrorMessage(message);
+    if (Platform.OS !== 'web') {
+      Alert.alert(title, message);
+    }
+  };
 
   // Bill calculation
   const nights = foundBooking?.stay?.nights ?? 1;
@@ -82,10 +92,11 @@ const paymentMethods: {
   const grandTotal = roomCharges + taxes;
 
   const handleSearch = async () => {
+    setErrorMessage(null);
     const trimmed = bookingIdInput.trim();
 
     if (!trimmed) {
-      Alert.alert(
+      showError(
         t('enterBookingId'),
         t('enterBookingIdMessage')
       );
@@ -94,10 +105,24 @@ const paymentMethods: {
 
     setLoading(true);
     try {
-      const result = await getBookingById(trimmed);
+      const isUuid =
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+          trimmed
+        );
+
+      let result: Booking | null = null;
+      if (isUuid) {
+        result = await getBookingById(trimmed);
+      } else {
+        try {
+          result = await searchBooking(trimmed);
+        } catch {
+          result = await getBookingByRoom(trimmed);
+        }
+      }
 
       if (!result) {
-        Alert.alert(
+        showError(
           t('notFound'),
           t('bookingNotFound', { id: trimmed })
         );
@@ -105,7 +130,7 @@ const paymentMethods: {
       }
 
       if (result.checkedOut || result.booking_status === 'completed') {
-        Alert.alert(
+        showError(
           t('error'),
           t('checkoutAlreadyCompleted')
         );
@@ -116,7 +141,7 @@ const paymentMethods: {
       setStep('details');
     } catch (err: any) {
       console.log('Search error:', err);
-      Alert.alert(
+      showError(
         t('notFound'),
         t('bookingNotFound', { id: trimmed })
       );
@@ -126,12 +151,14 @@ const paymentMethods: {
   };
 
   const handleProceedToPayment = () => {
+    setErrorMessage(null);
     setStep('payment');
   };
 
   const handleCheckout = async () => {
     if (!foundBooking) return;
 
+    setErrorMessage(null);
     setLoading(true);
     try {
       await checkoutGuestApi(foundBooking.bookingId);
@@ -151,10 +178,12 @@ const paymentMethods: {
     } catch (err: any) {
       console.log('Checkout error:', err);
       setLoading(false);
-      Alert.alert(
-        t('error') || 'Error',
-        err.message || t('failedToCheckout') || 'Failed to complete checkout'
-      );
+      const message =
+        err?.response?.data?.message ||
+        err?.message ||
+        t('failedToCheckout') ||
+        'Failed to complete checkout';
+      showError(t('error') || 'Error', message);
     }
   };
 
@@ -193,13 +222,16 @@ const paymentMethods: {
             </View>
 
             <View style={styles.searchCard}>
-              <Text style={styles.inputLabel}>{t('bookingId')}</Text>
+              <Text style={styles.inputLabel}>{t('enterBookingId')}</Text>
               <TextInput
                 style={styles.input}
                 placeholder={t('bookingIdPlaceholder')}
                 placeholderTextColor="#bbb"
                 value={bookingIdInput}
-                onChangeText={setBookingIdInput}
+                onChangeText={(text) => {
+                  setBookingIdInput(text);
+                  if (errorMessage) setErrorMessage(null);
+                }}
                 autoCapitalize="none"
                 autoCorrect={false}
               />
@@ -300,10 +332,18 @@ const paymentMethods: {
         )}
       </ScrollView>
 
+      {!!errorMessage && (
+        <View style={styles.errorBanner}>
+          <Ionicons name="alert-circle" size={18} color="#B42318" />
+          <Text style={styles.errorBannerText}>{errorMessage}</Text>
+        </View>
+      )}
+
       <View style={styles.footer}>
         <TouchableOpacity
           style={styles.backButton}
           onPress={() => {
+            setErrorMessage(null);
             if (step === 'details') setStep('search');
             else if (step === 'payment') setStep('details');
             else navigation.goBack();
@@ -501,4 +541,20 @@ const styles = StyleSheet.create({
     justifyContent: 'center', alignItems: 'center',
   },
   nextButtonText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  errorBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: '#FEF3F2',
+    borderTopWidth: 1,
+    borderTopColor: '#FECDCA',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+  },
+  errorBannerText: {
+    flex: 1,
+    color: '#B42318',
+    fontSize: 13,
+    fontWeight: '600',
+  },
 });

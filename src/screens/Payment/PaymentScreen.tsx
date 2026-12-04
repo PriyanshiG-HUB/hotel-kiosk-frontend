@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity,
-  StatusBar, ScrollView, ActivityIndicator, Alert,
+  StatusBar, ScrollView, ActivityIndicator, Alert, Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -28,10 +28,12 @@ const { guestData, roomData, bookingData, verifiedIdType } = route.params;
   const { t } = useTranslation();
   const [selectedMethod, setSelectedMethod] = useState('credit');
   const [loading, setLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const totalAmount =  roomData.roomPrice * roomData.nights;
 
   const handlePay = async () => {
+    setErrorMessage(null);
     if (bookingData) {
       navigation.navigate('RoomAssigned', {
         bookingData,
@@ -61,12 +63,12 @@ const { guestData, roomData, bookingData, verifiedIdType } = route.params;
       // 2. Fetch rooms to match room type and availability
       const roomsList = await getRooms();
       const targetType = roomData.dbRoomType || 'Standard';
-      
-      const selectedRoom = roomsList.find((r: any) => 
-        r.status === 'available' && 
+
+      const selectedRoom = roomsList.find((r: any) =>
+        r.status === 'available' &&
         r.room_type.toLowerCase() === targetType.toLowerCase()
       );
-      
+
       if (!selectedRoom) {
         throw new Error(`No available rooms of type "${roomData.roomType}" found`);
       }
@@ -106,11 +108,19 @@ const { guestData, roomData, bookingData, verifiedIdType } = route.params;
       });
     } catch (err: any) {
       console.log('Check-in error:', err);
+      const detailedMessage =
+        err?.response?.data?.message ||
+        err?.response?.data?.details ||
+        err?.response?.data?.error ||
+        err?.response?.data?.errors?.[0]?.msg ||
+        err?.message ||
+        t('failedToProcessPayment') ||
+        'Failed to process payment';
       setLoading(false);
-      Alert.alert(
-        t('error') || 'Error',
-        err.message || t('failedToProcessPayment') || 'Failed to process payment'
-      );
+      setErrorMessage(detailedMessage);
+      if (Platform.OS !== 'web') {
+        Alert.alert(t('error') || 'Error', detailedMessage);
+      }
     }
   };
 
@@ -152,6 +162,13 @@ const { guestData, roomData, bookingData, verifiedIdType } = route.params;
           ))}
         </View>
       </ScrollView>
+
+      {!!errorMessage && (
+        <View style={styles.errorBanner}>
+          <Ionicons name="alert-circle" size={18} color="#B42318" />
+          <Text style={styles.errorBannerText}>{errorMessage}</Text>
+        </View>
+      )}
 
       <View style={styles.footer}>
         <TouchableOpacity 
@@ -226,4 +243,20 @@ const styles = StyleSheet.create({
   },
   payButtonText: { color: '#fff', fontWeight: '700', fontSize: 15 },
   disabledButton: { opacity: 0.5 },
+  errorBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: '#FEF3F2',
+    borderTopWidth: 1,
+    borderTopColor: '#FECDCA',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+  },
+  errorBannerText: {
+    flex: 1,
+    color: '#B42318',
+    fontSize: 13,
+    fontWeight: '600',
+  },
 });

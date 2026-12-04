@@ -197,21 +197,21 @@ readyToCheckOut:
   'Prêt à effectuer votre départ ?',
 
 enterBookingId:
-  'Entrez votre numéro de réservation',
+  'Numéro de mobile, de chambre ou ID de réservation',
 
 enterBookingIdMessage:
-  'Veuillez saisir votre numéro de réservation pour continuer.',
+  'Veuillez saisir votre numéro de mobile enregistré, numéro de chambre ou ID de réservation.',
 
 enterBookingIdToCheckout:
-  'Saisissez votre numéro de réservation pour commencer la procédure de départ.',
+  'Saisissez votre mobile enregistré, numéro de chambre ou ID de réservation pour commencer le départ.',
 
 bookingIdPlaceholder:
-  'ex. BK123456',
+  'ex. 9876543210 ou 103',
 
 notFound: 'Introuvable',
 
 bookingNotFound:
-  'Aucune réservation trouvée avec l’ID : {{id}}',
+  'Aucune réservation active trouvée pour : {{id}}',
 
 reviewStay:
   'Vérifier le séjour',

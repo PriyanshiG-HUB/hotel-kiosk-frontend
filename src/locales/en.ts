@@ -195,20 +195,20 @@ walkInGuest: 'Walk-In Guest',
 reservation: 'Reservation',
 readyToCheckOut: 'Ready to Check Out?',
 
-enterBookingId: 'Enter Booking ID',
+enterBookingId: 'Mobile Number, Room No, or Booking ID',
 
 enterBookingIdMessage:
-  'Please enter your booking ID to proceed.',
+  'Please enter your registered mobile number, room number, or booking ID to proceed.',
 
 enterBookingIdToCheckout:
-  'Enter your Booking ID to begin the checkout process.',
+  'Enter your registered Mobile Number, Room Number, or Booking ID to begin checkout.',
 
-bookingIdPlaceholder: 'e.g. BK123456',
+bookingIdPlaceholder: 'e.g. 9876543210 or 103',
 
 notFound: 'Not Found',
 
 bookingNotFound:
-  'No booking found with ID: {{id}}',
+  'No active booking found for: {{id}}',
 
 reviewStay: 'Review Stay',
 
