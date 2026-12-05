@@ -486,14 +486,18 @@ See the LICENSE file for details.
 
 ## Author
 
-## 👨‍💻 Author
+## 👨‍💻 Authors
 
-**Priyanshi Gajiwala**
+### Priyanshi Gajiwala
 
 B.Tech Information Technology
 
-GitHub:
-https://github.com/PriyanshiG-HUB
+- **GitHub:** [PriyanshiG-HUB](https://github.com/PriyanshiG-HUB)
+- **LinkedIn:** [Priyanshi Gajiwala](https://www.linkedin.com/in/priyanshi-gajiwala-1b00b7323/)
 
-LinkedIn:
-https://www.linkedin.com/in/priyanshi-gajiwala-1b00b7323/
+### Hiteshree Chauhan
+
+B.Tech Information Technology
+
+- **GitHub:** [Hiteshree-Chauhan-it](https://github.com/Hiteshree-Chauhan-it)
+- **LinkedIn:** [Hiteshree Chauhan](https://www.linkedin.com/in/hiteshree-chauhan-144543331/)
